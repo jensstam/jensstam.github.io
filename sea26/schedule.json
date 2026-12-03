@@ -1,0 +1,74 @@
+{
+  "trip": {
+    "title": "Seattle",
+    "subtitle": "Jens & Rubina // Dec 3 - 8, 2026",
+    "timezone": "America/Los_Angeles"
+  },
+  "days": [
+    {
+      "date": "2026-12-03",
+      "codename": "Touchdown",
+      "items": [
+        { "time": "6:30 PM", "title": "Airport pickup", "details": "Connor picks up Jens and Rubina at the airport", "place": "Seattle-Tacoma International Airport" },
+        { "time": "8:00 PM", "title": "Casual dinner", "details": "Home, casual dinner somewhere (maybe Duke's Seafood near us), easy night", "place": "Duke's Seafood Seattle" }
+      ]
+    },
+    {
+      "date": "2026-12-04",
+      "codename": "Downtown Run",
+      "note": "Daytime is optional for Jens & Rubina while the hosts work",
+      "items": [
+        { "time": "10:00 AM", "title": "Seattle Central Library", "details": "1 to 1.5 hrs", "place": "Seattle Central Library", "tag": "Optional" },
+        { "time": "11:30 AM", "title": "Pike Place Market", "details": "Walk over for lunch and browsing", "place": "Pike Place Market", "tag": "Optional" },
+        { "time": "1:30 PM", "title": "Waterfront", "place": "Seattle Waterfront", "tag": "Optional" },
+        { "time": "5:30 PM", "title": "Regroup at home", "details": "Everyone meets up at our place, freshen up" },
+        { "time": "6:00 PM", "title": "Chill at home" },
+        { "time": "7:00 PM", "title": "Head to Suzuki" },
+        { "time": "7:30 PM", "title": "Omakase at Suzuki", "details": "About 2 hrs", "place": "Suzuki Seattle omakase" },
+        { "time": "9:45 PM", "title": "Home", "details": "Easy night" }
+      ]
+    },
+    {
+      "date": "2026-12-05",
+      "codename": "Coast & Skyline",
+      "items": [
+        { "time": "9:30 AM", "title": "Discovery Park", "details": "Coastal loop and beach (2 to 2.5 hrs)", "place": "Discovery Park Seattle" },
+        { "time": "12:15 PM", "title": "Lunch", "details": "Magnolia or Queen Anne" },
+        { "time": "1:30 PM", "title": "Olympic Sculpture Park", "details": "45 to 60 min, or SAM instead if we want a museum / bad weather", "place": "Olympic Sculpture Park" },
+        { "time": "3:45 PM", "title": "Kerry Park", "details": "Sunset around 4:20", "place": "Kerry Park Seattle", "tag": "Sunset" },
+        { "time": "5:00 PM", "title": "Home", "details": "Rest and change" },
+        { "time": "6:30 PM", "title": "Dinner on Capitol Hill" },
+        { "time": "8:30 PM", "title": "Cocktails", "details": "A bar in Capitol Hill" }
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "codename": "Glass & Needle",
+      "items": [
+        { "time": "10:00 AM", "title": "Ballard Farmers Market", "details": "1.5 hrs, food at the market", "place": "Ballard Farmers Market" },
+        { "time": "11:30 AM", "title": "Chihuly Garden and Glass", "details": "1 to 1.5 hrs", "place": "Chihuly Garden and Glass" },
+        { "time": "3:15 PM", "title": "Space Needle", "details": "At sunset", "place": "Space Needle", "tag": "Sunset" },
+        { "time": "4:30 PM", "title": "Home to chill" },
+        { "time": "6:15 PM", "title": "Leave for Bellevue" },
+        { "time": "7:00 PM", "title": "Dinner at Cielo Cocina", "place": "Cielo Cocina Bellevue" }
+      ]
+    },
+    {
+      "date": "2026-12-07",
+      "codename": "Anniversary",
+      "highlight": "Happy Anniversary Jens & Rubina!",
+      "items": [
+        { "time": "9:00 AM", "title": "Green Lake walk", "details": "Walk to Green Lake and around the lake", "place": "Green Lake Park Seattle" },
+        { "time": "9:45 AM", "title": "Coffee by the lake" },
+        { "time": "12:00 PM", "title": "Lunch nearby" }
+      ]
+    },
+    {
+      "date": "2026-12-08",
+      "codename": "Extraction",
+      "items": [
+        { "time": "", "title": "Airport drop-off", "details": "Someone takes Jens and Rubina to the airport", "place": "Seattle-Tacoma International Airport" }
+      ]
+    }
+  ]
+}
