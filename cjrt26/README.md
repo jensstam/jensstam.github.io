@@ -1,6 +1,6 @@
 # Seattle trip schedule (Dec 3-8, 2026)
 
-Live at: https://jensstam.github.io/sea26/
+Live at: https://jensstam.github.io/cjrt26/
 
 ## Editing the schedule
 
