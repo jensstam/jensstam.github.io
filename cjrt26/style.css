@@ -1,0 +1,340 @@
+/* VOICE   everyday trip schedule, game-HUD swagger
+   IDEA    a tactical shooter match briefing: each day is a round, each stop an objective
+   PICTURE angular Seattle skyline band with the Needle in red/off-white
+   COLOUR  deep navy ground, off-white ink, signal red, gold for the anniversary, teal for live
+   TYPE    Anton display + Barlow Condensed text
+   LAYOUT  skyline band ~30%, sticky HUD (status + day tabs), one column of day cards */
+
+:root {
+  color-scheme: dark;
+  --bg: #0f1923;
+  --panel: #17232e;
+  --panel-2: #1e2c38;
+  --line: #2c3d4c;
+  --ink: #ece8e1;
+  --muted: #95a3ad;
+  --red: #ff4655;
+  --red-dim: #b8323e;
+  --gold: #f2c14e;
+  --teal: #3ad6b5;
+  --cut: 14px;
+}
+
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 500 17px/1.45 "Barlow Condensed", "Arial Narrow", sans-serif;
+  overflow-x: clip;
+  background-image:
+    linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+a { color: inherit; }
+
+/* ---------- Hero ---------- */
+.hero {
+  position: relative;
+  min-height: clamp(240px, 34vh, 340px);
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+.skyline { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hero-inner {
+  position: relative;
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 28px max(5vw, 16px) 34px;
+}
+.hero-kicker {
+  margin: 0 0 4px;
+  color: var(--red);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+.hero-title {
+  margin: 0;
+  font: 400 clamp(64px, 14vw, 128px)/.9 "Anton", Impact, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: .01em;
+  text-shadow: 0 4px 0 rgba(0,0,0,.35);
+}
+.hero-sub {
+  margin: 8px 0 0;
+  font-weight: 600;
+  font-size: 18px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+/* ---------- HUD (sticky) ---------- */
+.hud {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgba(15,25,35,.94);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--line);
+}
+.hud-inner {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 10px max(5vw, 16px);
+  display: grid;
+  gap: 10px;
+}
+.status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: var(--panel);
+  padding: 10px 16px;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+  border-left: 4px solid var(--red);
+}
+.status-label {
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--red);
+  white-space: nowrap;
+}
+.status-main { font-weight: 600; font-size: 18px; flex: 1 1 220px; }
+.status-main b { font-family: "Anton", Impact, sans-serif; font-weight: 400; letter-spacing: .03em; margin-right: 6px; }
+.status-eta {
+  font-family: "Anton", Impact, sans-serif;
+  font-size: 20px;
+  letter-spacing: .04em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.status.is-live { border-left-color: var(--teal); }
+.status.is-live .status-label { color: var(--teal); }
+
+.day-nav {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+.day-nav::-webkit-scrollbar { display: none; }
+.tab {
+  flex: 1 0 auto;
+  min-width: 64px;
+  border: 0;
+  cursor: pointer;
+  background: var(--panel-2);
+  color: var(--muted);
+  font: 700 14px/1.1 "Barlow Condensed", sans-serif;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  padding: 8px 12px;
+  text-align: center;
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  transition: background .15s, color .15s;
+}
+.tab span { display: block; font: 400 20px/1.1 "Anton", Impact, sans-serif; color: var(--ink); letter-spacing: .02em; }
+.tab:hover { background: var(--line); }
+.tab:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.tab.is-active { background: var(--red); color: var(--ink); }
+.tab.is-today:not(.is-active) { box-shadow: inset 0 -3px 0 var(--teal); }
+.tab.is-anniv:not(.is-active) span { color: var(--gold); }
+
+/* ---------- Day cards ---------- */
+.schedule {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 24px max(5vw, 16px) 40px;
+  padding-bottom: max(40px, 38vh);
+  display: grid;
+  gap: 28px;
+}
+.day {
+  position: relative;
+  background: var(--panel);
+  clip-path: polygon(0 0, calc(100% - 28px) 0, 100% 28px, 100% 100%, 28px 100%, 0 calc(100% - 28px));
+  scroll-margin-top: calc(var(--hud-h, 150px) + 12px);
+}
+.day::before {
+  /* red corner chip */
+  content: "";
+  position: absolute;
+  right: 0; top: 0;
+  width: 28px; height: 28px;
+  background: var(--red);
+  clip-path: polygon(0 0, 100% 100%, 100% 0);
+}
+.day-head {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 22px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.day-num {
+  font: 400 54px/1 "Anton", Impact, sans-serif;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--red);
+  min-width: 1.4em;
+}
+.day-date {
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.day-name {
+  margin: 0;
+  font: 400 clamp(28px, 5vw, 40px)/1.05 "Anton", Impact, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: .02em;
+}
+.badge {
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  padding: 5px 12px 5px 14px;
+  background: var(--teal);
+  color: #062420;
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+  white-space: nowrap;
+}
+.badge.done { background: var(--line); color: var(--muted); }
+
+.day-note {
+  margin: 14px 22px 0;
+  padding: 8px 12px;
+  border-left: 3px solid var(--muted);
+  color: var(--muted);
+  font-size: 16px;
+}
+
+/* anniversary */
+.day.is-anniv { background: linear-gradient(135deg, #2a2418 0%, var(--panel) 45%); }
+.day.is-anniv::before { background: var(--gold); }
+.day.is-anniv .day-num { -webkit-text-stroke-color: var(--gold); }
+.anniv-banner {
+  margin: 16px 22px 0;
+  padding: 14px 18px;
+  background: var(--gold);
+  color: #241a05;
+  font: 400 clamp(22px, 4.4vw, 32px)/1.1 "Anton", Impact, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: .02em;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.anniv-banner svg { flex: none; width: 28px; height: 28px; }
+
+/* ---------- Items ---------- */
+.items { list-style: none; margin: 0; padding: 10px 22px 20px; }
+.item {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px dashed var(--line);
+  position: relative;
+}
+.item:last-child { border-bottom: 0; }
+.time {
+  font: 400 22px/1.15 "Anton", Impact, sans-serif;
+  letter-spacing: .02em;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.time.tbd { color: var(--muted); }
+.title { font-weight: 700; font-size: 21px; line-height: 1.2; }
+.details { color: var(--muted); font-size: 17px; margin-top: 2px; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; align-items: center; }
+.tag {
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+.tag.sunset { border-color: #ff8a5c; color: #ff8a5c; }
+.map {
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--red);
+  padding: 2px 0;
+}
+.map:hover { text-decoration: underline; }
+
+.item.is-past { opacity: .45; }
+.item.is-past .title { text-decoration: line-through; text-decoration-color: var(--red-dim); }
+.item.is-live::before,
+.item.is-next::before {
+  content: "";
+  position: absolute;
+  left: -22px; top: 10px; bottom: 10px;
+  width: 4px;
+  background: var(--teal);
+}
+.item.is-next::before { background: var(--red); }
+.flag {
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  color: var(--bg);
+  background: var(--red);
+}
+.item.is-live .flag { background: var(--teal); }
+
+.error { background: var(--panel); padding: 24px; border-left: 4px solid var(--red); }
+.error h2 { margin: 0 0 6px; font: 400 28px "Anton", Impact, sans-serif; text-transform: uppercase; }
+.error code { color: var(--red); }
+
+.foot {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 max(5vw, 16px) calc(32px + env(safe-area-inset-bottom, 0px));
+  color: var(--muted);
+  font-size: 15px;
+}
+
+/* ---------- Phone ---------- */
+@media (max-width: 600px) {
+  .day-head { grid-template-columns: auto 1fr; gap: 12px; padding: 16px 16px 12px; }
+  .day-head .badge { grid-column: 1 / -1; justify-self: start; }
+  .day-num { font-size: 42px; }
+  .items { padding: 6px 16px 16px; }
+  .item { grid-template-columns: 74px 1fr; gap: 12px; }
+  .item.is-live::before, .item.is-next::before { left: -16px; }
+  .time { font-size: 18px; }
+  .title { font-size: 19px; }
+  .day-note, .anniv-banner { margin-left: 16px; margin-right: 16px; }
+  .status { padding: 8px 12px; }
+  .status-main { font-size: 16px; }
+  .tab { min-width: 54px; padding: 6px 8px; }
+  .tab span { font-size: 18px; }
+  .status-eta { font-size: 17px; }
+}

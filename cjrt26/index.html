@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="claude:viewport-fit-sides" content="cover">
+  <meta name="theme-color" content="#0f1923">
+  <title>Seattle Trip Schedule</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="hero">
+    <svg class="skyline" viewBox="0 0 1200 260" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#0f1923"/>
+          <stop offset="1" stop-color="#1c2b38"/>
+        </linearGradient>
+      </defs>
+      <rect width="1200" height="260" fill="url(#sky)"/>
+      <!-- far mountain -->
+      <polygon points="0,200 140,150 260,175 420,95 520,130 600,120 760,170 900,140 1040,180 1200,150 1200,260 0,260" fill="#1f2f3d"/>
+      <polygon points="420,95 452,112 440,118 470,128 430,122" fill="#2b3e4e"/>
+      <!-- skyline -->
+      <g fill="#16222d">
+        <rect x="40" y="190" width="60" height="70"/>
+        <rect x="110" y="170" width="44" height="90"/>
+        <polygon points="165,260 165,150 200,135 200,260"/>
+        <rect x="210" y="160" width="50" height="100"/>
+        <rect x="270" y="185" width="36" height="75"/>
+        <polygon points="560,260 560,120 585,104 610,120 610,260"/>
+        <rect x="620" y="140" width="56" height="120"/>
+        <polygon points="686,260 686,96 716,80 746,96 746,260"/>
+        <rect x="756" y="130" width="40" height="130"/>
+        <rect x="806" y="155" width="62" height="105"/>
+        <polygon points="878,260 878,118 920,138 920,260"/>
+        <rect x="930" y="170" width="46" height="90"/>
+        <rect x="986" y="190" width="70" height="70"/>
+        <rect x="1066" y="176" width="40" height="84"/>
+        <rect x="1116" y="200" width="84" height="60"/>
+      </g>
+      <!-- tower: angular take on the Needle -->
+      <g class="needle" transform="translate(700,0)">
+        <polygon points="404,260 418,150 432,150 446,260 434,260 425,175 416,260" fill="#ece8e1"/>
+        <polygon points="378,138 472,138 456,152 394,152" fill="#ff4655"/>
+        <polygon points="390,128 460,128 472,138 378,138" fill="#ece8e1"/>
+        <rect x="421" y="96" width="8" height="32" fill="#ece8e1"/>
+        <rect x="424" y="70" width="2" height="26" fill="#ece8e1"/>
+      </g>
+      <rect x="0" y="252" width="1200" height="8" fill="#ff4655"/>
+    </svg>
+    <div class="hero-inner">
+      <p class="hero-kicker" id="heroKicker">Mission briefing</p>
+      <h1 class="hero-title" id="heroTitle">Seattle</h1>
+      <p class="hero-sub" id="heroSub"></p>
+    </div>
+  </header>
+
+  <div class="hud" id="hud">
+    <div class="hud-inner">
+      <div class="status" id="status" aria-live="polite">
+        <span class="status-label">Loading</span>
+      </div>
+      <nav class="day-nav" id="dayNav" aria-label="Days"></nav>
+    </div>
+  </div>
+
+  <main class="schedule" id="schedule"></main>
+
+  <footer class="foot">
+    <p>Times are Seattle time (PT). Tap a place to open it in Maps.</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
