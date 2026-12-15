@@ -32,7 +32,7 @@ Only `date` and each item's `title` are required. Everything else is optional:
 | `title` / `details` | The item and the small grey line under it. |
 | `place` | Adds a **Map** link (Google Maps search for that text). |
 | `tag` | Small label, e.g. `Optional`. `Sunset` shows in orange. |
-| `link` | Adds a **Link** button (reservations, menus, etc). |
+| `link` | Adds a **Link** button (reservations, menus, etc). Must start with `http://` or `https://`. |
 
 Items don't have to be in order in the file, but the page shows them in file order, so keep them sorted.
 

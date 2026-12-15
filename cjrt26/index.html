@@ -3,7 +3,6 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="claude:viewport-fit-sides" content="cover">
   <meta name="theme-color" content="#0f1923">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -65,17 +64,20 @@
 
   <div class="hud" id="hud">
     <div class="hud-inner">
-      <div class="status" id="status" aria-live="polite">
+      <div class="status" id="status">
         <span class="status-label">Loading</span>
       </div>
+      <p class="sr-only" id="announce" aria-live="polite"></p>
       <nav class="day-nav" id="dayNav" aria-label="Days"></nav>
     </div>
   </div>
 
-  <main class="schedule" id="schedule"></main>
+  <main class="schedule" id="schedule">
+    <noscript><div class="error"><h2>JavaScript is off</h2><p>This page needs JavaScript to show the schedule.</p></div></noscript>
+  </main>
 
   <footer class="foot">
-    <p>Times are Seattle time (PT). Tap a place to open it in Maps.</p>
+    <p>Times are Seattle time (PT). Tap Map on a stop to open it in Google Maps.</p>
   </footer>
 
   <script src="script.js"></script>

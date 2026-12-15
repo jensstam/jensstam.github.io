@@ -14,11 +14,14 @@
 
   let data = null;
   let tz = 'America/Los_Angeles';
-  let activeObserver = null;
+  let lastStatusHtml = null;
+  let lastSay = null;
 
   // keep day cards from hiding under the sticky bar when jumped to
   function setHud() { document.documentElement.style.setProperty('--hud-h', document.getElementById('hud').offsetHeight + 'px'); }
   window.addEventListener('resize', setHud);
+  // the bar changes height when the status text wraps or the fonts load
+  if (window.ResizeObserver) new ResizeObserver(setHud).observe(document.getElementById('hud'));
 
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -29,6 +32,7 @@
   function parseTime(t) {
     const m = String(t || '').trim().match(/^(\d{1,2})(?::(\d{2}))?\s*([AaPp])\.?[Mm]?\.?$/);
     if (!m) return null;
+    if (Number(m[1]) < 1 || Number(m[1]) > 12 || Number(m[2] || 0) > 59) return null;
     let h = Number(m[1]) % 12;
     if (m[3].toUpperCase() === 'P') h += 12;
     return h * 60 + Number(m[2] || 0);
@@ -80,17 +84,19 @@
 
     $('dayNav').innerHTML = days.map((day, i) => {
       const p = dateParts(day.date);
-      return `<button class="tab${day.highlight ? ' is-anniv' : ''}" data-target="day-${esc(day.date)}" type="button">${p.wd}<span>${p.d}</span></button>`;
+      return `<button class="tab${day.highlight ? ' is-anniv' : ''}" data-target="day-${esc(day.date)}" type="button" aria-label="Day ${i + 1}, ${p.wd} ${p.mon} ${Number(p.d)}">${p.wd}<span>${p.d}</span></button>`;
     }).join('');
 
     $('schedule').innerHTML = days.map((day, i) => {
       const p = dateParts(day.date);
       const items = (day.items || []).map((it, j) => {
-        const timeLabel = it.time && String(it.time).trim() ? it.time : 'TBD';
         const tbd = parseTime(it.time) === null;
+        const rawTime = String(it.time ?? '').trim();
+        // blank or "??" shows TBD; anything else we can't read (e.g. "Morning") is shown as written
+        const timeLabel = tbd && /^\?*$/.test(rawTime) ? 'TBD' : rawTime;
         const tag = it.tag ? `<span class="tag${/sunset/i.test(it.tag) ? ' sunset' : ''}">${esc(it.tag)}</span>` : '';
-        const map = it.place ? `<a class="map" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(it.place)}" target="_blank" rel="noopener">Map &#8599;</a>` : '';
-        const link = it.link ? `<a class="map" href="${esc(it.link)}" target="_blank" rel="noopener">Link &#8599;</a>` : '';
+        const map = it.place ? `<a class="map" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(it.place)}" target="_blank" rel="noopener" aria-label="Map: ${esc(it.place)} (opens in a new tab)">Map &#8599;</a>` : '';
+        const link = /^https?:\/\//i.test(String(it.link || '').trim()) ? `<a class="map" href="${esc(String(it.link).trim())}" target="_blank" rel="noopener" aria-label="Link: ${esc(it.title)} (opens in a new tab)">Link &#8599;</a>` : '';
         return `<li class="item" data-day="${i}" data-idx="${j}">
           <div class="time${tbd ? ' tbd' : ''}">${esc(timeLabel)}</div>
           <div>
@@ -112,7 +118,7 @@
         </header>
         ${day.highlight ? `<div class="anniv-banner">${HEART}<span>${esc(day.highlight)}</span></div>` : ''}
         ${day.note ? `<p class="day-note">${esc(day.note)}</p>` : ''}
-        <ol class="items">${items}</ol>
+        <ol class="items" role="list">${items}</ol>
       </section>`;
     }).join('');
 
@@ -126,22 +132,51 @@
     watchActiveDay();
     updateLive(true);
     setInterval(() => updateLive(false), 30000);
+    // phones pause timers while the tab is in the background, so refresh as soon as it's back
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) updateLive(false); });
   }
 
-  // Highlight the tab of whichever day card is on screen
+  // Highlight the tab of whichever day card is under the sticky bar
   function watchActiveDay() {
     const tabs = [...document.querySelectorAll('.tab')];
-    const setActive = (id) => tabs.forEach((t) => {
-      const on = t.dataset.target === id;
-      t.classList.toggle('is-active', on);
-      if (on) t.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-    });
-    activeObserver = new IntersectionObserver((entries) => {
-      const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-      if (visible[0]) setActive(visible[0].target.id);
-    }, { rootMargin: `-${$('hud').offsetHeight + 10}px 0px -55% 0px` });
-    document.querySelectorAll('.day').forEach((d) => activeObserver.observe(d));
-    if (data.days[0]) setActive(`day-${data.days[0].date}`);
+    const cards = [...document.querySelectorAll('.day')];
+    let current = null;
+    const setActive = (id) => {
+      if (id === current) return;
+      current = id;
+      tabs.forEach((t) => {
+        const on = t.dataset.target === id;
+        t.classList.toggle('is-active', on);
+        if (on) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current');
+      });
+      // keep the active tab in view when the tab strip itself scrolls sideways
+      const nav = $('dayNav');
+      const tab = tabs.find((t) => t.dataset.target === id);
+      if (tab && nav.scrollWidth > nav.clientWidth) {
+        const left = tab.offsetLeft - nav.offsetLeft;
+        if (left < nav.scrollLeft) nav.scrollLeft = left;
+        else if (left + tab.offsetWidth > nav.scrollLeft + nav.clientWidth) nav.scrollLeft = left + tab.offsetWidth - nav.clientWidth;
+      }
+    };
+    const pick = () => {
+      if (!cards.length) return;
+      // the active day is the last card whose top has reached the bar
+      const line = $('hud').getBoundingClientRect().bottom + 60;
+      let active = cards[0];
+      for (const c of cards) if (c.getBoundingClientRect().top <= line) active = c;
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+      if (atBottom) active = cards[cards.length - 1];
+      setActive(active.id);
+    };
+    let queued = false;
+    const onScroll = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => { queued = false; pick(); });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    pick();
   }
 
   /* ---------- today / next up ---------- */
@@ -198,26 +233,36 @@
     // status bar
     const status = $('status');
     const first = days[0], last = days[days.length - 1];
-    status.classList.remove('is-live');
+    // weekday prefix when the next item isn't today, so "Next TBD" can't be read as today
+    const nextDay = next && next.day.date !== now.date ? `${dateParts(next.day.date).wd} ` : '';
+    let html = '', say = '', isLive = false;
     if (now.date < first.date) {
-      const startAt = all[0] ? all[0].at : stamp(first.date, 0);
-      status.innerHTML = `<span class="status-label">Match starts in</span>
-        <span class="status-main">${esc(all[0] ? `${all[0].it.time} ${dateParts(first.date).wd}: ${all[0].it.title}` : 'Soon')}</span>
+      const f = all[0];
+      const startAt = f ? f.at : stamp(first.date, 0);
+      const what = f ? `${f.timed ? f.it.time + ' ' : ''}${dateParts(f.day.date).wd}: ${f.it.title}` : 'Soon';
+      html = `<span class="status-label">Match starts in</span>
+        <span class="status-main">${esc(what)}</span>
         <span class="status-eta">${fmtDuration(startAt - nowStamp)}</span>`;
+      say = `Trip starts ${what}`;
     } else if (now.date > last.date || (!next && !live)) {
-      status.innerHTML = `<span class="status-label">GG</span><span class="status-main">Trip complete. Same time next year?</span>`;
-    } else if (live && (!next || next.day.date !== now.date || next.at - nowStamp > 0)) {
-      status.classList.add('is-live');
-      const nextBit = next ? `<span class="status-eta">Next ${esc(next.timed ? next.it.time : 'TBD')}${next.timed ? ' in ' + fmtDuration(next.at - nowStamp) : ''}</span>` : '';
-      status.innerHTML = `<span class="status-label">Live now</span>
+      html = `<span class="status-label">GG</span><span class="status-main">Trip complete. Same time next year?</span>`;
+      say = 'Trip complete';
+    } else if (live) {
+      isLive = true;
+      const nextBit = next ? `<span class="status-eta">Next ${esc(nextDay)}${esc(next.timed ? next.it.time : 'TBD')}${next.timed ? ' in ' + fmtDuration(next.at - nowStamp) : ''}</span>` : '';
+      html = `<span class="status-label">Live now</span>
         <span class="status-main"><b>${esc(live.it.time)}</b>${esc(live.it.title)}</span>${nextBit}`;
+      say = `Live now: ${live.it.time} ${live.it.title}`;
     } else if (next) {
-      const p = dateParts(next.day.date);
-      const when = next.day.date === now.date ? '' : `${p.wd} `;
-      status.innerHTML = `<span class="status-label">Next up</span>
-        <span class="status-main"><b>${esc(when)}${esc(next.timed ? next.it.time : 'TBD')}</b>${esc(next.it.title)}</span>
+      html = `<span class="status-label">Next up</span>
+        <span class="status-main"><b>${esc(nextDay)}${esc(next.timed ? next.it.time : 'TBD')}</b>${esc(next.it.title)}</span>
         <span class="status-eta">${next.timed ? 'in ' + fmtDuration(next.at - nowStamp) : 'Time TBD'}</span>`;
+      say = `Next up: ${nextDay}${next.timed ? next.it.time : 'time TBD'} ${next.it.title}`;
     }
+    status.classList.toggle('is-live', isLive);
+    if (html !== lastStatusHtml) { status.innerHTML = html; lastStatusHtml = html; }
+    // screen readers hear about a change of item, not every tick of the countdown
+    if (say !== lastSay) { $('announce').textContent = say; lastSay = say; }
 
     // on first load during the trip, jump to today's card
     if (firstRun && !location.hash) {
